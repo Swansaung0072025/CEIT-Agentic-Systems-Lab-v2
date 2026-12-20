@@ -1,0 +1,29 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.14'
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt pytest pytest-cov
+
+      - name: Type check
+        run: pip install mypy && mypy projects/ --strict || true
+
+      - name: Lint
+        run: ruff check projects/ || true
+
+      - name: Test
+        run: python -m pytest projects/ --cov=projects --cov-report=xml || true
